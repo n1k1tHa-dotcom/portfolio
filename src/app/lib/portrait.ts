@@ -4,6 +4,8 @@
  * cropped to the subject. No build step, no extra tooling.
  */
 
+import { asset } from './asset'
+
 export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
@@ -19,7 +21,7 @@ let cached: Promise<string | null> | null = null
 /** The cutout as a data URL, keyed once and shared by the hero and the tunnel. */
 export function portraitCutoutUrl(): Promise<string | null> {
   if (!cached) {
-    cached = loadPortraitCutout('/media/portrait.webp').then((canvas) =>
+    cached = loadPortraitCutout(asset('/media/portrait.webp')).then((canvas) =>
       canvas ? canvas.toDataURL('image/webp', 0.92) : null,
     )
   }

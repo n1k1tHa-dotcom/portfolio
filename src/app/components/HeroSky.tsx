@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { asset } from '../lib/asset'
+
 const PETALS = [
   { left: 6, top: 12, size: 13, delay: 0, time: 19, drift: 60, spin: 220, tilt: -18 },
   { left: 18, top: 68, size: 19, delay: 3.4, time: 24, drift: -50, spin: -160, tilt: 32 },
@@ -33,11 +35,11 @@ export function HeroSky({ reduced }: { reduced: boolean }) {
           muted
           loop
           playsInline
-          poster="/media/moon-lake.jpg"
+          poster={asset('/media/moon-lake.jpg')}
           onError={() => setVideoOk(false)}
         >
-          <source src="/media/moon-lake.webm" type="video/webm" />
-          <source src="/media/moon-lake.mp4" type="video/mp4" />
+          <source src={asset('/media/moon-lake.webm')} type="video/webm" />
+          <source src={asset('/media/moon-lake.mp4')} type="video/mp4" />
         </video>
       )}
 

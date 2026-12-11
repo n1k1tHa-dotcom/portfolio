@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { asset } from '../lib/asset'
 import { liveState } from '../lib/journey'
 import { buildWallTiles, type WallTile } from '../lib/textures'
 import { loadImage, loadPortraitCutout } from '../lib/portrait'
@@ -27,8 +28,8 @@ export function Tunnel({
   useEffect(() => {
     let alive = true
     void (async () => {
-      const portrait = await loadPortraitCutout('/media/portrait.webp')
-      const moon = await loadImage('/media/moon-lake.jpg').catch(() => null)
+      const portrait = await loadPortraitCutout(asset('/media/portrait.webp'))
+      const moon = await loadImage(asset('/media/moon-lake.jpg')).catch(() => null)
       if (!alive) return
       setTiles(buildWallTiles({ portrait, moon }))
     })()

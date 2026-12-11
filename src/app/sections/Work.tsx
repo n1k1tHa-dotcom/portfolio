@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 import { projects, type Project } from '../../data/site'
+import { asset } from '../lib/asset'
 import { readReduced } from '../lib/prefs'
 
 /** Project covers, drawn: a face mesh into hash blocks, a scrapbook, a boundary. */
@@ -252,7 +253,7 @@ export function WorkStation({
 
               {open.image ? (
                 <div className="project-modal__media project-modal__media--shot">
-                  <img src={open.image} alt={open.imageAlt ?? ''} />
+                  <img src={asset(open.image)} alt={open.imageAlt ?? ''} />
                 </div>
               ) : (
                 <div className="project-modal__media" aria-hidden>
