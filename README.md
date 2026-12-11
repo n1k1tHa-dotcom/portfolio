@@ -2,6 +2,7 @@
 
 A single-page, scroll-driven portfolio: a moonlit lake at the top, then a
 hyperspace tunnel whose walls are her media. Gold spark dust follows the cursor.
+Portfolio - https://n1k1tha-dotcom.github.io/portfolio/
 
 ## Run it
 
