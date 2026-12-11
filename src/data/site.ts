@@ -268,11 +268,25 @@ export interface Certification {
   title: string
   issuer: string
   date?: string
-  href: string
+  note?: string
+  href?: string
 }
 
-/** Copied from the Licenses & certifications section of her LinkedIn profile. */
+/** Every entry in the Licenses & certifications section of her LinkedIn, newest first. */
 export const certifications: Certification[] = [
+  {
+    title: 'INSIDE LVMH CERTIFICATE',
+    issuer: 'LVMH',
+    date: 'NOV 2026',
+    note: 'Operations & Supply Chain, Retail & Client Experience',
+    href: 'https://www.lvmh.com/certificate/3633eae2-70bd-49dc-8c7b-fccbb029e38c',
+  },
+  {
+    title: 'Certificate of Professional Experience — Documentation & Records Management',
+    issuer: 'Mavericks Media',
+    date: 'SEP 2026',
+    note: 'Credential MG-MM-2026-011',
+  },
   {
     title: 'Data Analysis with Spreadsheets and SQL',
     issuer: 'Meta',
