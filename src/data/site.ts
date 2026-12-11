@@ -264,6 +264,65 @@ export const achievements: Achievement[] = [
   },
 ]
 
+export interface Certification {
+  title: string
+  issuer: string
+  date?: string
+  href: string
+}
+
+/** Copied from the Licenses & certifications section of her LinkedIn profile. */
+export const certifications: Certification[] = [
+  {
+    title: 'Data Analysis with Spreadsheets and SQL',
+    issuer: 'Meta',
+    date: 'JAN 2026',
+    href: 'https://www.coursera.org/account/accomplishments/records/RBC7VEH1R91Z',
+  },
+  {
+    title: 'AI Tools Workshop',
+    issuer: 'Be10x',
+    date: 'DEC 2025',
+    href: 'https://certx.in/certificate/0270772f-3809-4400-b29b-1e1c61cd0997845869',
+  },
+  {
+    title: 'Data Science & Machine Learning Fundamentals',
+    issuer: 'HCL GUVI',
+    date: 'DEC 2025',
+    href: 'https://www.guvi.in/share-certificate/3Q01U7646cM716Dv58',
+  },
+  {
+    title: 'Foundations: Data, Data, Everywhere',
+    issuer: 'Google',
+    date: 'DEC 2025',
+    href: 'https://www.coursera.org/account/accomplishments/records/7SJHQJYZJY6F',
+  },
+  {
+    title: 'Introduction to Data Analytics',
+    issuer: 'Meta',
+    date: 'DEC 2025',
+    href: 'https://www.coursera.org/account/accomplishments/verify/NE5UXZF6HH88',
+  },
+  {
+    title: 'Logistic Regression with NumPy and Python',
+    issuer: 'Coursera',
+    date: 'DEC 2025',
+    href: 'https://www.coursera.org/account/accomplishments/records/LW3I5IPPXJLL',
+  },
+  {
+    title: 'Power BI Workshop',
+    issuer: 'Be10x',
+    date: 'DEC 2025',
+    href: 'https://certx.in/certificate/36a28147-6eed-47a5-8342-e5f926ebba61872095',
+  },
+  {
+    // LinkedIn lists no date for this one.
+    title: 'ML handsOn',
+    issuer: 'Coursera',
+    href: 'https://www.coursera.org/account/accomplishments/badge/MlDPHnq3Qu2Qzx56t6LtcQ',
+  },
+]
+
 export const traits = ['AI / ML', 'Creative dev', 'Visual design', 'Entrepreneurship']
 
 export const credits = [
