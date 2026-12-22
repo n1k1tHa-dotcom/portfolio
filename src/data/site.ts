@@ -171,7 +171,7 @@ export const projects: Project[] = [
     detail:
       'Two or three paths per decision, simulated across 6 months to 10 years with adjustable best, expected and worst-case ranges. The diary turns real memories into monthly magazine editions you swipe through like a photo book.',
     href: 'https://github.com/n1k1tHa-dotcom/life-simulator',
-    link: 'https://life-os-3mtfaa.freebuff.site/',
+    link: 'https://n1k1tha-dotcom.github.io/life-simulator/',
     art: 'magazine',
     image: '/media/life-simulator.png',
     imageAlt:
