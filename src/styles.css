@@ -279,12 +279,98 @@
   opacity: 0.65;
 }
 
+/* the glowing lotus logo */
 .hud__mark {
-  width: 22px;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgb(var(--gold-rgb) / 0.5)) drop-shadow(0 0 16px rgb(255 143 177 / 0.35));
+}
+
+/* watercolour lotus theme toggle */
+.icon-btn.icon-btn--theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.icon-btn--theme[data-mode='dark'] {
+  --lotus-stem: #82c08f;
+  --spark: #ffe08a;
+}
+
+.icon-btn--theme[data-mode='light'] {
+  --lotus-stem: #3f7a55;
+  --spark: #d99a14;
+}
+
+.theme-lotus {
+  display: block;
   height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fff8e2, var(--moon-gold) 58%, rgb(232 184 74 / 0.4) 100%);
-  box-shadow: 0 0 16px rgb(var(--gold-rgb) / 0.7), 0 0 40px rgb(var(--gold-rgb) / 0.25);
+  width: auto;
+  overflow: visible;
+  transition: transform 0.35s var(--ease);
+}
+
+@media (max-width: 640px) {
+  .icon-btn.icon-btn--theme {
+    padding: 0 4px;
+  }
+
+  .theme-lotus {
+    height: 20px;
+  }
+}
+
+.icon-btn--theme:hover .theme-lotus,
+.icon-btn--theme:focus-visible .theme-lotus {
+  transform: scale(1.06);
+}
+
+.theme-lotus__spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lotus-twinkle 2.6s ease-in-out infinite;
+}
+
+.theme-lotus__spark--small {
+  animation-delay: 1.1s;
+  animation-duration: 3.1s;
+}
+
+.theme-lotus__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lotus-halo 2.6s ease-in-out infinite;
+}
+
+.theme-lotus__halo--small {
+  animation-delay: 1.1s;
+  animation-duration: 3.1s;
+}
+
+@keyframes lotus-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.72) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(18deg);
+  }
+}
+
+@keyframes lotus-halo {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 
 .hud__nav ul {
@@ -2205,7 +2291,24 @@ html[data-custom-cursor='coarse'] .cursor-ring {
 
 /* ---------------------------------------------------------- responsive */
 
-@media (max-width: 1180px) {
+/* keep the top bar on one line once the lotus toggle joins the actions */
+@media (max-width: 1340px) {
+  .hud {
+    gap: 12px;
+  }
+
+  .hud__nav button {
+    padding: 8px 8px;
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .hud__actions {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 1240px) {
   .hud__nav {
     display: none;
   }
@@ -2982,6 +3085,10 @@ html[data-theme='light'] .warp-meter__track {
 
 html[data-theme='light'] .icon-btn:disabled {
   opacity: 0.7;
+}
+
+html[data-theme='light'] .hud__mark {
+  filter: drop-shadow(0 1px 4px rgb(120 70 20 / 0.28));
 }
 
 /* panels and sections */

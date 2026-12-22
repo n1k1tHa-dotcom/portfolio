@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
 
 import { stations, profile } from '../../data/site'
+import { asset } from '../lib/asset'
 import { backToMoon, liveState, travelTo } from '../lib/journey'
 import type { Theme } from '../lib/prefs'
+import { ThemeToggle } from './ThemeToggle'
 
 /** Fixed gold HUD: brand, stations, warp readout, theme, sound and effects. */
 export function Hud({
@@ -41,7 +43,7 @@ export function Hud({
     <>
       <header className="hud">
         <button type="button" className="hud__brand" onClick={backToMoon} data-ui aria-label="Back to the moon">
-          <span className="hud__mark" aria-hidden />
+          <img className="hud__mark" src={asset('/media/logo.png')} alt="" width={28} height={28} aria-hidden />
           <span>
             NIKITHA <i>/ SANAKA</i>
           </span>
@@ -66,16 +68,7 @@ export function Hud({
         </nav>
 
         <div className="hud__actions">
-          <button
-            type="button"
-            className="icon-btn icon-btn--theme"
-            onClick={onToggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-            data-ui
-          >
-            {theme === 'light' ? 'DARK' : 'LIGHT'}
-          </button>
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
             type="button"
             className="icon-btn"
