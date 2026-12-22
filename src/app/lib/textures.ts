@@ -15,11 +15,12 @@ const H = 440
 
 const GOLD = '#f6d365'
 const GLOW = '#ffd98a'
-const JADE = '#3fb6a8'
-const JADE_DEEP = '#1d6f7a'
+const AMBER = '#ffb066'
+const JADE = '#5fdcc4'
+const JADE_DEEP = '#1c7f74'
 const PINK = '#ff8fb1'
 const MIST = '#cfe3ff'
-const INK = '#04030a'
+const INK = '#03110f'
 
 const SERIF = '"Cormorant Garamond", Georgia, "Times New Roman", serif'
 const MONO = '"JetBrains Mono", ui-monospace, monospace'
@@ -38,31 +39,81 @@ function surface(): Surface | null {
 }
 
 function backdrop(ctx: CanvasRenderingContext2D, accent: string) {
+  // the pond at dusk: deep jade water, warm light from the upper right
   const sky = ctx.createLinearGradient(0, 0, 0, H)
-  sky.addColorStop(0, '#0b1030')
-  sky.addColorStop(0.55, '#0a0c26')
-  sky.addColorStop(1, '#04030a')
+  sky.addColorStop(0, '#082622')
+  sky.addColorStop(0.55, '#05191a')
+  sky.addColorStop(1, '#020c0c')
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, W, H)
 
   const bloom = ctx.createRadialGradient(W * 0.72, H * 0.2, 0, W * 0.72, H * 0.2, W * 0.72)
-  bloom.addColorStop(0, hex(accent, 0.32))
-  bloom.addColorStop(0.5, hex(accent, 0.08))
+  bloom.addColorStop(0, hex(accent, 0.34))
+  bloom.addColorStop(0.5, hex(accent, 0.09))
   bloom.addColorStop(1, hex(accent, 0))
   ctx.fillStyle = bloom
   ctx.fillRect(0, 0, W, H)
 
   const deep = ctx.createRadialGradient(W * 0.1, H * 1.15, 0, W * 0.1, H * 1.15, W * 0.9)
-  deep.addColorStop(0, hex(JADE_DEEP, 0.55))
+  deep.addColorStop(0, hex(JADE_DEEP, 0.6))
   deep.addColorStop(1, hex(JADE_DEEP, 0))
   ctx.fillStyle = deep
   ctx.fillRect(0, 0, W, H)
 
-  for (let i = 0; i < 90; i += 1) {
+  // soft ripple rings on the water
+  for (let i = 0; i < 6; i += 1) {
+    const cx = W * (0.14 + seeded(i * 11.3) * 0.72)
+    const cy = H * (0.62 + seeded(i * 5.7) * 0.32)
+    const rx = 46 + seeded(i * 3.1) * 120
+    const ry = rx * 0.24
+    ctx.strokeStyle = hex(JADE, 0.05 + seeded(i * 2.3) * 0.07)
+    ctx.lineWidth = 1.2
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+
+  // lily pad silhouettes in the corners
+  for (let i = 0; i < 4; i += 1) {
+    const edge = i % 2 === 0
+    const px = edge ? W * (0.02 + seeded(i * 9.1) * 0.2) : W * (0.8 + seeded(i * 9.1) * 0.18)
+    const py = H * (0.7 + seeded(i * 4.3) * 0.28)
+    const r = 46 + seeded(i * 6.7) * 42
+    ctx.save()
+    ctx.translate(px, py)
+    ctx.scale(1, 0.42)
+    const leaf = ctx.createRadialGradient(0, 0, 2, 0, 0, r)
+    leaf.addColorStop(0, hex('#3c8a5f', 0.38))
+    leaf.addColorStop(0.8, hex('#175a45', 0.32))
+    leaf.addColorStop(1, hex('#0c3b34', 0))
+    ctx.fillStyle = leaf
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0.32, Math.PI * 2 - 0.12)
+    ctx.lineTo(0, 0)
+    ctx.closePath()
+    ctx.fill()
+    ctx.restore()
+  }
+
+  // sparkles in the air: gold, jade fireflies and a few pink motes
+  for (let i = 0; i < 110; i += 1) {
     const x = seeded(i * 7.13) * W
-    const y = seeded(i * 3.71) * H * 0.72
-    const r = 0.4 + seeded(i * 1.31) * 1.3
-    ctx.fillStyle = `rgba(207, 227, 255, ${0.12 + seeded(i * 5.1) * 0.5})`
+    const y = seeded(i * 3.71) * H * 0.78
+    const r = 0.4 + seeded(i * 1.31) * 1.4
+    const pick = seeded(i * 9.7)
+    const colour = pick > 0.8 ? PINK : pick > 0.5 ? JADE : pick > 0.24 ? GOLD : AMBER
+    ctx.fillStyle = hex(colour, 0.16 + seeded(i * 5.1) * 0.55)
+    if (pick > 0.7) {
+      // a tiny four-point glint on the brightest ones
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.fillRect(-r * 2.6, -0.4, r * 5.2, 0.8)
+      ctx.fillRect(-0.4, -r * 2.6, 0.8, r * 5.2)
+      ctx.restore()
+    }
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)
     ctx.fill()
@@ -385,9 +436,9 @@ function moonTile(ctx: CanvasRenderingContext2D, moon: HTMLImageElement) {
   ctx.drawImage(moon, (W - dw) / 2, (H - dh) / 2 - dh * 0.06, dw, dh)
 
   const shade = ctx.createLinearGradient(0, 0, 0, H)
-  shade.addColorStop(0, 'rgba(4, 3, 10, 0.1)')
-  shade.addColorStop(0.6, 'rgba(4, 3, 10, 0.35)')
-  shade.addColorStop(1, 'rgba(4, 3, 10, 0.92)')
+  shade.addColorStop(0, 'rgba(3, 17, 15, 0.1)')
+  shade.addColorStop(0.6, 'rgba(3, 17, 15, 0.35)')
+  shade.addColorStop(1, 'rgba(3, 17, 15, 0.92)')
   ctx.fillStyle = shade
   ctx.fillRect(0, 0, W, H)
   kicker(ctx, 'LOTUS / MOONLIGHT')

@@ -2919,7 +2919,8 @@ html[data-theme='light'] ::selection {
 /* tunnel and stage */
 
 html[data-theme='light'] .tunnel-canvas {
-  filter: invert(1) hue-rotate(180deg);
+  /* daylight pond: lifted and softened instead of inverted, so the lotus glow stays warm */
+  filter: brightness(1.42) saturate(0.82) contrast(0.9);
 }
 
 html[data-theme='light'] .tunnel-fallback {
