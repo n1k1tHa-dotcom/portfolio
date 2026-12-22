@@ -206,7 +206,7 @@
   pointer-events: none;
   background:
     radial-gradient(120% 80% at 50% 32%, transparent 34%, rgb(4 3 10 / 0.55) 78%, rgb(4 3 10 / 0.9) 100%),
-    linear-gradient(180deg, rgb(4 3 10 / 0.35), transparent 26%, transparent 70%, rgb(4 3 10 / 0.75));
+    linear-gradient(180deg, rgb(4 3 10 / 0.35), transparent 26%, transparent 72%, rgb(4 3 10 / 0.58));
 }
 
 .dive-flash {
@@ -2919,8 +2919,8 @@ html[data-theme='light'] ::selection {
 /* tunnel and stage */
 
 html[data-theme='light'] .tunnel-canvas {
-  /* daylight pond: lifted and softened instead of inverted, so the lotus glow stays warm */
-  filter: brightness(1.42) saturate(0.82) contrast(0.9);
+  /* the tunnel paints its own daylight pond; only soften contrast a touch */
+  filter: none;
 }
 
 html[data-theme='light'] .tunnel-fallback {

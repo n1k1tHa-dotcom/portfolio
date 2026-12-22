@@ -13,10 +13,12 @@ import { createTunnel, type TunnelHandle } from '../../three/tunnel'
  */
 export function Tunnel({
   reduced,
+  theme,
   onPick,
   onHover,
 }: {
   reduced: boolean
+  theme: 'dark' | 'light'
   onPick: (tile: string) => void
   onHover: (tile: string | null) => void
 }) {
@@ -47,6 +49,7 @@ export function Tunnel({
       handle = createTunnel(canvas, {
         mobile: window.matchMedia('(max-width: 820px), (pointer: coarse)').matches,
         tiles,
+        theme,
         onHover,
         onPick,
       })
@@ -79,6 +82,10 @@ export function Tunnel({
   useEffect(() => {
     handleRef.current?.setReduced(reduced)
   }, [reduced])
+
+  useEffect(() => {
+    handleRef.current?.setTheme(theme)
+  }, [theme])
 
   if (reduced || failed) {
     return (

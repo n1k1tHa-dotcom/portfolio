@@ -198,7 +198,7 @@ export function App() {
         Skip to content
       </a>
 
-      <Tunnel reduced={reduced} onPick={onPick} onHover={onHover} />
+      <Tunnel reduced={reduced} theme={theme} onPick={onPick} onHover={onHover} />
       <div className="tunnel-grade" aria-hidden />
       <div className="dive-flash" aria-hidden />
       <div className="grain-overlay" aria-hidden />

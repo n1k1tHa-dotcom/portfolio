@@ -16,10 +16,13 @@ import type { WallTile } from '../app/lib/textures'
  * scroll stops.
  */
 
+export type TunnelTheme = 'dark' | 'light'
+
 export interface TunnelHandle {
   setProgress(progress: number): void
   setStation(weight: number): void
   setReduced(reduced: boolean): void
+  setTheme(theme: TunnelTheme): void
   pulse(): void
   resize(): void
   destroy(): void
@@ -28,26 +31,35 @@ export interface TunnelHandle {
 export interface TunnelOptions {
   mobile: boolean
   tiles: WallTile[]
+  theme: TunnelTheme
   onHover(label: string | null): void
   onPick(tile: string): void
 }
 
-const GOLD = new THREE.Color('#ffd98a')
-const AMBER = new THREE.Color('#ffb066')
-const JADE = new THREE.Color('#6fe2c4')
-const PINK = new THREE.Color('#ff9dbb')
+// night pond, then a pale daylight pond for the light theme
 const POND = 0x03110f
+const DAY = 0xe9e1cd
+const GOLD_DARK = new THREE.Color('#ffd98a')
+const AMBER_DARK = new THREE.Color('#ffb066')
+const JADE_DARK = new THREE.Color('#6fe2c4')
+const PINK_DARK = new THREE.Color('#ff9dbb')
+const GOLD_DAY = new THREE.Color('#b98515')
+const AMBER_DAY = new THREE.Color('#c07a2a')
+const JADE_DAY = new THREE.Color('#1f8a78')
+const PINK_DAY = new THREE.Color('#d1607f')
 
 export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions): TunnelHandle {
   const { mobile, tiles, onHover, onPick } = options
 
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.8))
+  renderer.setPixelRatio(pixelRatio)
   renderer.setSize(window.innerWidth, window.innerHeight, false)
   renderer.setClearColor(POND, 1)
 
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(POND, 0.0115)
+  const fog = new THREE.FogExp2(POND, 0.0115)
+  scene.fog = fog
 
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 400)
   camera.position.set(0, 0, 0)
@@ -87,7 +99,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     void main() {
       // at speed the picture smears along its own vertical axis
       vec2 uv = vUv;
-      uv.y = 0.5 + (vUv.y - 0.5) / (1.0 + uStretch * 1.1);
+      uv.y = 0.5 + (vUv.y - 0.5) / (1.0 + uStretch * 0.42);
       vec4 tex = texture2D(uMap, uv);
       vec2 edge = min(vUv, 1.0 - vUv);
       float rim = 1.0 - smoothstep(0.0, 0.008, min(edge.x, edge.y));
@@ -117,6 +129,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   const geometry = new THREE.PlaneGeometry(panelWidth, panelHeight, 1, 8)
   const panels: THREE.Mesh[] = []
   const panelTile: string[] = []
+  const panelZ: number[] = []
   const baseQuaternion: THREE.Quaternion[] = []
 
   for (let r = 0; r < rings; r += 1) {
@@ -130,6 +143,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
       mesh.rotation.set(Math.sin(angle) * 0.14, -Math.cos(angle) * 0.14, 0)
       baseQuaternion.push(mesh.quaternion.clone())
       panelTile.push(tiles[index]?.name ?? '')
+      panelZ.push(z)
       panels.push(mesh)
       scene.add(mesh)
     }
@@ -147,27 +161,27 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      depthTest: false,
-      opacity: 0.85,
+      depthTest: true,
+      opacity: 0.4,
       fog: false,
     }),
   )
-  farHalo.scale.setScalar(mobile ? 40 : 48)
+  farHalo.scale.setScalar(mobile ? 24 : 30)
   scene.add(farHalo)
 
   const farBloom = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: lotusTexture,
-      color: new THREE.Color('#ffe1ea'),
+      color: new THREE.Color('#ffffff'),
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      depthTest: false,
+      depthTest: true,
       opacity: 0.95,
       fog: false,
     }),
   )
-  farBloom.scale.setScalar(mobile ? 15 : 19)
+  farBloom.scale.setScalar(mobile ? 18 : 22)
   scene.add(farBloom)
 
   /* ----------------------------------------------------------- the water */
@@ -181,7 +195,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     new THREE.MeshBasicMaterial({
       map: waterTexture,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.6,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -197,7 +211,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   const padTexture = makePadTexture()
   const lilyTexture = makeLilyTexture()
   const waterY = -radius * 0.82 + 0.12
-  const PADS = mobile ? 9 : 15
+  const PADS = mobile ? 10 : 18
   const padGeo = new THREE.PlaneGeometry(1, 1)
   const padMat = new THREE.MeshBasicMaterial({
     map: padTexture,
@@ -215,7 +229,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   })
   const pads = Array.from({ length: PADS }, (_, i) => {
     const mesh = new THREE.Mesh(padGeo, padMat)
-    const size = 3.4 + Math.random() * 4.2
+    const size = 3 + Math.random() * 3.4
     mesh.scale.setScalar(size)
     mesh.rotation.x = -Math.PI / 2
     mesh.rotation.z = Math.random() * Math.PI * 2
@@ -223,9 +237,9 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     scene.add(mesh)
     const bloom = i % 3 !== 1 ? new THREE.Sprite(lilyMat) : null
     if (bloom) {
-      const bloomSize = size * (0.62 + Math.random() * 0.28)
+      const bloomSize = 1.5 + Math.random() * 1.1
       bloom.scale.setScalar(bloomSize)
-      bloom.position.set(mesh.position.x + (Math.random() - 0.5) * size * 0.25, mesh.position.y + 1.1, mesh.position.z)
+      bloom.position.set(mesh.position.x + (Math.random() - 0.5) * size * 0.25, mesh.position.y + 1.05, mesh.position.z)
       scene.add(bloom)
     }
     return { mesh, bloom, size, phase: Math.random() * Math.PI * 2, speed: 0.5 + Math.random() * 1.1, x: mesh.position.x }
@@ -234,27 +248,28 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   /* ---------------------------------------------------------- light shafts */
 
   const shaftTexture = makeShaftTexture()
-  const SHAFTS = mobile ? 3 : 6
+  const SHAFTS = mobile ? 3 : 5
   const shafts = Array.from({ length: SHAFTS }, (_, i) => {
-    const width = 8 + Math.random() * 8
-    const height = 54 + Math.random() * 26
+    const width = 4 + Math.random() * 4
+    const height = 38 + Math.random() * 16
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(width, height),
       new THREE.MeshBasicMaterial({
         map: shaftTexture,
         color: i % 3 === 0 ? new THREE.Color('#ffb066') : i % 3 === 1 ? new THREE.Color('#ffe7ae') : new THREE.Color('#9fe9cf'),
         transparent: true,
-        opacity: 0.05 + Math.random() * 0.045,
+        opacity: 0.2 + Math.random() * 0.1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide,
         fog: false,
       }),
     )
-    // kept out toward the walls, so a shaft never fills the camera
+    // set down the open middle corridor, so a shaft never fills the camera
+    // but still reads between the wall panels
     const side = i % 2 === 0 ? -1 : 1
-    mesh.position.set(side * (radius * 0.42 + Math.random() * radius * 0.42), 10 + Math.random() * 5, -16 - (i / SHAFTS) * totalDepth)
-    mesh.rotation.z = (Math.random() - 0.5) * 0.42
+    mesh.position.set(side * (1.1 + Math.random() * 3.2), 2.5 + Math.random() * 3, -34 - (i / SHAFTS) * totalDepth)
+    mesh.rotation.z = (Math.random() - 0.5) * 0.3
     scene.add(mesh)
     return { mesh, phase: Math.random() * Math.PI * 2, baseOpacity: (mesh.material as THREE.MeshBasicMaterial).opacity, baseTilt: mesh.rotation.z, startZ: mesh.position.z }
   })
@@ -262,14 +277,15 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   /* ----------------------------------------------------- gold star sparks */
 
   const sparkTexture = makeSparkTexture()
-  const SPARKS = mobile ? 22 : 44
+  const SPARKS = mobile ? 30 : 68
   const sparkGeo = new THREE.BufferGeometry()
   const sparkPositions = new Float32Array(SPARKS * 3)
   const sparkSeed = new Float32Array(SPARKS * 3)
+  const sparkDist = () => 6.6 + Math.random() * (radius - 5.4)
   for (let i = 0; i < SPARKS; i += 1) {
     const angle = Math.random() * Math.PI * 2
     // kept well off the camera axis, so star glints stay small as they pass
-    const dist = 5.2 + Math.random() * (radius - 4.2)
+    const dist = sparkDist()
     sparkPositions[i * 3] = Math.cos(angle) * dist
     sparkPositions[i * 3 + 1] = Math.sin(angle) * dist * 0.8 - 1.5
     sparkPositions[i * 3 + 2] = -Math.random() * 140
@@ -282,28 +298,31 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     sparkGeo,
     new THREE.PointsMaterial({
       map: sparkTexture,
-      color: new THREE.Color('#ffe2a0'),
-      size: 0.72,
+      color: new THREE.Color('#ffe9b8'),
+      size: 0.4,
       sizeAttenuation: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.95,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       fog: false,
     }),
   )
+  // points wrap far ahead of their first positions, so skip the stale bounds
+  sparks.frustumCulled = false
   scene.add(sparks)
 
   /* ------------------------------------------------------------- petals */
 
   const petalTexture = makePetalTexture()
-  const PETALS = mobile ? 40 : 80
+  const PETALS = mobile ? 40 : 90
   const petalGeo = new THREE.BufferGeometry()
   const petalPositions = new Float32Array(PETALS * 3)
   const petalSeed = new Float32Array(PETALS * 3)
+  const petalDist = () => 4.4 + Math.random() * (radius - 3.8)
   for (let i = 0; i < PETALS; i += 1) {
     const angle = Math.random() * Math.PI * 2
-    const dist = 2.8 + Math.random() * (radius - 2.6)
+    const dist = petalDist()
     petalPositions[i * 3] = Math.cos(angle) * dist
     petalPositions[i * 3 + 1] = Math.sin(angle) * dist
     petalPositions[i * 3 + 2] = -Math.random() * 130
@@ -312,25 +331,24 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     petalSeed[i * 3 + 2] = Math.random() * 6
   }
   petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPositions, 3))
-  const petals = new THREE.Points(
-    petalGeo,
-    new THREE.PointsMaterial({
-      map: petalTexture,
-      color: new THREE.Color('#ffb3c6'),
-      size: 1.25,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.78,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      fog: false,
-    }),
-  )
+  const petalMaterial = new THREE.PointsMaterial({
+    map: petalTexture,
+    color: new THREE.Color('#ffa8c0'),
+    size: 0.24,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.82,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  })
+  const petals = new THREE.Points(petalGeo, petalMaterial)
+  petals.frustumCulled = false
   scene.add(petals)
 
   /* ---------------------------------------------------- dust / streaks */
 
-  const DUST = mobile ? 130 : 240
+  const DUST = mobile ? 100 : 180
   const streakGeo = new THREE.BufferGeometry()
   const streakPositions = new Float32Array(DUST * 6)
   const streakColors = new Float32Array(DUST * 6)
@@ -342,30 +360,18 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     phase: Math.random() * Math.PI * 2,
     warm: Math.random(),
   }))
-
-  for (let i = 0; i < DUST; i += 1) {
-    const pick = dust[i].warm
-    const color = pick > 0.84 ? PINK : pick > 0.66 ? JADE : pick > 0.4 ? AMBER : GOLD
-    streakColors[i * 6] = color.r
-    streakColors[i * 6 + 1] = color.g
-    streakColors[i * 6 + 2] = color.b
-    streakColors[i * 6 + 3] = color.r * 0.4
-    streakColors[i * 6 + 4] = color.g * 0.4
-    streakColors[i * 6 + 5] = color.b * 0.4
-  }
   streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPositions, 3))
   streakGeo.setAttribute('color', new THREE.BufferAttribute(streakColors, 3))
-  const streaks = new THREE.LineSegments(
-    streakGeo,
-    new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false,
-    }),
-  )
+  const streakMaterial = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  })
+  const streaks = new THREE.LineSegments(streakGeo, streakMaterial)
+  streaks.frustumCulled = false
   scene.add(streaks)
 
   /* -------------------------------------------------------------- hover */
@@ -430,10 +436,10 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   composer.addPass(new RenderPass(scene, camera))
 
   const bloom = new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth * 0.5, window.innerHeight * 0.5),
-    0.58,
+    new THREE.Vector2(window.innerWidth * 0.45, window.innerHeight * 0.45),
+    0.42,
+    0.7,
     0.8,
-    0.74,
   )
   composer.addPass(bloom)
 
@@ -469,11 +475,14 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
         float ab = uAberration * (0.35 + length(dir) * 1.6);
 
         // radial smear toward the vanishing point, only under warp
-        float spread = uBlur * 0.055;
-        vec3 col = texture2D(tDiffuse, vUv).rgb * 0.42;
-        col += texture2D(tDiffuse, vUv - dir * spread).rgb * 0.26;
-        col += texture2D(tDiffuse, vUv - dir * spread * 2.0).rgb * 0.19;
-        col += texture2D(tDiffuse, vUv - dir * spread * 3.2).rgb * 0.13;
+        vec3 col = texture2D(tDiffuse, vUv).rgb;
+        if (uBlur > 0.01) {
+          float spread = uBlur * 0.04;
+          col *= 0.42;
+          col += texture2D(tDiffuse, vUv - dir * spread).rgb * 0.26;
+          col += texture2D(tDiffuse, vUv - dir * spread * 2.0).rgb * 0.19;
+          col += texture2D(tDiffuse, vUv - dir * spread * 3.2).rgb * 0.13;
+        }
 
         col.r = mix(col.r, texture2D(tDiffuse, vUv + dir * ab).r, 0.65);
         col.b = mix(col.b, texture2D(tDiffuse, vUv - dir * ab).b, 0.65);
@@ -503,6 +512,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
   let last = performance.now()
   let raf = 0
   let running = true
+  let light = options.theme === 'light'
 
   const setProgress = (value: number) => {
     progress = Math.min(1, Math.max(0, value))
@@ -523,8 +533,56 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     camera.updateProjectionMatrix()
     renderer.setSize(w, h, false)
     composer.setSize(w, h)
-    bloom.resolution.set(w * 0.5, h * 0.5)
+    bloom.resolution.set(w * 0.45, h * 0.45)
   }
+
+  /** Repaint the dust colours for the current theme. */
+  const paintStreaks = () => {
+    const attr = streakGeo.getAttribute('color') as THREE.BufferAttribute
+    for (let i = 0; i < DUST; i += 1) {
+      const pick = dust[i].warm
+      const color = light
+        ? pick > 0.84 ? PINK_DAY : pick > 0.66 ? JADE_DAY : pick > 0.4 ? AMBER_DAY : GOLD_DAY
+        : pick > 0.84 ? PINK_DARK : pick > 0.66 ? JADE_DARK : pick > 0.4 ? AMBER_DARK : GOLD_DARK
+      attr.array[i * 6] = color.r
+      attr.array[i * 6 + 1] = color.g
+      attr.array[i * 6 + 2] = color.b
+      attr.array[i * 6 + 3] = color.r * 0.4
+      attr.array[i * 6 + 4] = color.g * 0.4
+      attr.array[i * 6 + 5] = color.b * 0.4
+    }
+    attr.needsUpdate = true
+  }
+
+  /** Light theme is a daylight pond: pale water, ink-bright glows, no bloom wash. */
+  const setTheme = (next: TunnelTheme) => {
+    light = next === 'light'
+    const base = light ? DAY : POND
+    renderer.setClearColor(base, 1)
+    fog.color.setHex(base)
+    fog.density = light ? 0.016 : 0.0115
+    water.visible = !light
+    for (const shaft of shafts) shaft.mesh.visible = !light
+    farHalo.visible = !light
+    const blend = (material: THREE.Material, add: boolean) => {
+      material.blending = light || !add ? THREE.NormalBlending : THREE.AdditiveBlending
+      material.needsUpdate = true
+    }
+    blend(farBloom.material, true)
+    blend(sparks.material, true)
+    blend(petals.material, true)
+    blend(streakMaterial, true)
+    blend(hoverGlow.material, true)
+    ;(farBloom.material as THREE.SpriteMaterial).color.set(light ? '#ffffff' : '#ffd0dd')
+    ;(sparks.material as THREE.PointsMaterial).color.set(light ? '#c4871a' : '#ffe9b8')
+    ;(sparks.material as THREE.PointsMaterial).opacity = light ? 0.85 : 0.9
+    petalMaterial.color.set(light ? '#d2587f' : '#ffa8c0')
+    petalMaterial.opacity = light ? 0.82 : 0.78
+    ;(hoverGlow.material as THREE.MeshBasicMaterial).color.set(light ? '#f1b73c' : '#f6d365')
+    paintStreaks()
+  }
+
+  setTheme(options.theme)
 
   const frame = (now: number) => {
     const dt = Math.min((now - last) / 1000, 0.06)
@@ -546,35 +604,34 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     camera.position.y += (pointerSmooth.y * 0.55 - camera.position.y) * 0.04
     camera.rotation.z = Math.sin(time * 0.17) * 0.012 + Math.sin(cameraZ * 0.04) * 0.01 - warp * 0.035
 
-    const fov = 62 + warp * (reduced ? 0 : 44)
+    const fov = 62 + warp * (reduced ? 0 : 24)
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = fov
       camera.updateProjectionMatrix()
     }
 
-    // rings: recycle everything the camera has passed
+    // rings: place every ring at the nearest wrap of its home slot, so the
+    // tunnel stays full when the camera moves forward or back
     const stretch = warp * 1.5
     for (let i = 0; i < panels.length; i += 1) {
-      const mesh = panels[i]
-      if (mesh.position.z > cameraZ + ringGap * 1.5) {
-        mesh.position.z -= totalDepth
-      }
+      const z0 = panelZ[i]
+      panels[i].position.z = z0 + Math.floor((cameraZ - z0) / totalDepth) * totalDepth
     }
 
     for (const material of materials) {
       material.uniforms.uStretch.value = stretch
       material.uniforms.uGlow.value = warp * 0.5
-      material.uniforms.uOpacity.value = 1 - station * 0.55 - warp * 0.12
+      material.uniforms.uOpacity.value = 1 - station * 0.5 - warp * 0.06
     }
 
     // the far lotus blooms at the vanishing point, ahead of the camera
-    const bloomZ = cameraZ - 150
+    const bloomZ = cameraZ - 118
     farBloom.position.set(0, 0, bloomZ)
     farHalo.position.set(0, 0, bloomZ - 1)
-    const farPulse = 1 + Math.sin(time * 0.6) * 0.03 + station * 0.12
-    farBloom.scale.setScalar((mobile ? 15 : 19) * farPulse)
-    farHalo.scale.setScalar((mobile ? 40 : 48) * farPulse)
-    farHalo.material.opacity = 0.3 + warp * 0.16
+    const farPulse = 1 + Math.sin(time * 0.6) * 0.03 + station * 0.08
+    farBloom.scale.setScalar((mobile ? 18 : 22) * farPulse)
+    farHalo.scale.setScalar((mobile ? 24 : 30) * farPulse)
+    farHalo.material.opacity = 0.5 + warp * 0.14
 
     water.position.z = cameraZ - 160
     waterTexture.offset.y = -time * 0.02 - cameraZ * 0.01
@@ -599,10 +656,10 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     // light shafts sway and wrap around the camera
     for (const shaft of shafts) {
       shaft.mesh.position.z += dt * (0.5 + warp * 15) * 0.6
-      if (shaft.mesh.position.z > cameraZ + 14) shaft.mesh.position.z -= totalDepth + 10
+      if (shaft.mesh.position.z > cameraZ + 6) shaft.mesh.position.z -= totalDepth + 10
       shaft.mesh.rotation.z = shaft.baseTilt + Math.sin(time * 0.22 + shaft.phase) * 0.07
       ;(shaft.mesh.material as THREE.MeshBasicMaterial).opacity =
-        shaft.baseOpacity * (0.7 + Math.sin(time * 0.5 + shaft.phase) * 0.3) * (1 + warp * 0.9)
+        shaft.baseOpacity * (0.72 + Math.sin(time * 0.5 + shaft.phase) * 0.28) * (1 + warp * 0.5)
     }
 
     // gold star sparks twinkle through the water
@@ -614,14 +671,14 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
       sparkArray.array[i3 + 2] += dt * (0.9 + warp * 22) * sparkSeed[i3 + 1]
       if (sparkArray.array[i3 + 2] > cameraZ + 4) {
         const angle = Math.random() * Math.PI * 2
-        const dist = 5.2 + Math.random() * (radius - 4.2)
+        const dist = sparkDist()
         sparkArray.array[i3] = Math.cos(angle) * dist
         sparkArray.array[i3 + 1] = Math.sin(angle) * dist * 0.8 - 1.5
         sparkArray.array[i3 + 2] = cameraZ - 130 - Math.random() * 20
       }
     }
     sparkArray.needsUpdate = true
-    ;(sparks.material as THREE.PointsMaterial).size = 0.72 + warp * 0.5
+    ;(sparks.material as THREE.PointsMaterial).size = 0.4 + warp * 0.26
 
     // petals drift, and lean into the travel direction with speed
     const petalArray = petalGeo.getAttribute('position') as THREE.BufferAttribute
@@ -633,14 +690,14 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
       petalArray.array[i3 + 2] += drift
       if (petalArray.array[i3 + 2] > cameraZ + 6) {
         const angle = Math.random() * Math.PI * 2
-        const dist = 2.8 + Math.random() * (radius - 2.6)
+        const dist = petalDist()
         petalArray.array[i3] = Math.cos(angle) * dist
         petalArray.array[i3 + 1] = Math.sin(angle) * dist
         petalArray.array[i3 + 2] = cameraZ - 120 - Math.random() * 30
       }
     }
     petalArray.needsUpdate = true
-    ;(petals.material as THREE.PointsMaterial).size = 1.15 + warp * 0.7
+    petalMaterial.size = 0.24 + warp * 0.28
 
     // dust: short motes at rest, long glowing streaks under warp
     const streakAttr = streakGeo.getAttribute('position') as THREE.BufferAttribute
@@ -681,8 +738,8 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     for (let i = 0; i < panels.length; i += 1) {
       const mesh = panels[i]
       const isHovered = mesh === hovered
-      const targetX = (1 + warp * 0.18) * (isHovered ? 1.075 : 1)
-      const targetY = (1 + warp * 1.5) * (isHovered ? 1.075 : 1)
+      const targetX = (1 + warp * 0.2) * (isHovered ? 1.075 : 1)
+      const targetY = (1 + warp * 0.85) * (isHovered ? 1.075 : 1)
       mesh.scale.x += (targetX - mesh.scale.x) * 0.14
       mesh.scale.y += (targetY - mesh.scale.y) * 0.14
       if (isHovered) {
@@ -705,10 +762,10 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
     pointerSmooth.x += (pointer.x - pointerSmooth.x) * 0.06
     pointerSmooth.y += (pointer.y - pointerSmooth.y) * 0.06
 
-    bloom.strength = 0.58 + warp * 0.5
-    bloom.threshold = 0.74 - warp * 0.08
+    bloom.strength = (light ? 0.14 : 0.42) + warp * (light ? 0.04 : 0.34)
+    bloom.threshold = (light ? 0.97 : 0.8) - warp * 0.06
     grade.uniforms.uAberration.value = 0.0004 + warp * 0.0032
-    grade.uniforms.uBlur.value = warp
+    grade.uniforms.uBlur.value = warp * (light ? 0.4 : 1)
     grade.uniforms.uTime.value = time
 
     composer.render()
@@ -740,6 +797,7 @@ export function createTunnel(canvas: HTMLCanvasElement, options: TunnelOptions):
         warpBoost = 0
       }
     },
+    setTheme,
     pulse,
     resize,
     destroy: () => {
@@ -792,9 +850,9 @@ function makeGlowTexture(): THREE.CanvasTexture {
   const canvas = glowCanvas(size, (ctx) => {
     const mid = size / 2
     const halo = ctx.createRadialGradient(mid, mid, 0, mid, mid, mid)
-    halo.addColorStop(0, 'rgba(255, 236, 190, 0.62)')
-    halo.addColorStop(0.32, 'rgba(255, 214, 150, 0.24)')
-    halo.addColorStop(0.68, 'rgba(255, 190, 130, 0.07)')
+    halo.addColorStop(0, 'rgba(255, 232, 186, 0.5)')
+    halo.addColorStop(0.32, 'rgba(255, 212, 150, 0.2)')
+    halo.addColorStop(0.68, 'rgba(255, 190, 130, 0.06)')
     halo.addColorStop(1, 'rgba(255, 170, 110, 0)')
     ctx.fillStyle = halo
     ctx.fillRect(0, 0, size, size)
@@ -813,7 +871,7 @@ function petalPath(ctx: CanvasRenderingContext2D, r0: number, len: number, width
   ctx.closePath()
 }
 
-/** Top-view pink lotus bloom with a warm golden heart. */
+/** Top-view pink lotus bloom: rose petals with pale tips and a golden heart. */
 function drawLotus(ctx: CanvasRenderingContext2D, size: number, glow = true) {
   const mid = size / 2
   const unit = size / 512
@@ -821,19 +879,19 @@ function drawLotus(ctx: CanvasRenderingContext2D, size: number, glow = true) {
   ctx.translate(mid, mid)
   if (glow) {
     const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, mid)
-    halo.addColorStop(0, 'rgba(255, 224, 198, 0.55)')
-    halo.addColorStop(0.38, 'rgba(255, 178, 190, 0.2)')
-    halo.addColorStop(0.75, 'rgba(255, 150, 180, 0.05)')
+    halo.addColorStop(0, 'rgba(255, 190, 205, 0.34)')
+    halo.addColorStop(0.4, 'rgba(255, 150, 180, 0.12)')
+    halo.addColorStop(0.78, 'rgba(255, 150, 180, 0.03)')
     halo.addColorStop(1, 'rgba(255, 150, 180, 0)')
     ctx.fillStyle = halo
     ctx.fillRect(-mid, -mid, size, size)
   }
 
   const layers = [
-    { count: 9, len: 214, width: 44, rot: 0.0, inner: '#f7a8c2', outer: '#ffd9e3' },
-    { count: 9, len: 176, width: 38, rot: 0.35, inner: '#f38fb2', outer: '#ffe3ea' },
-    { count: 7, len: 132, width: 32, rot: 0.7, inner: '#ea7ba4', outer: '#ffd2de' },
-    { count: 6, len: 86, width: 26, rot: 0.2, inner: '#ffc9a0', outer: '#ffe9d2' },
+    { count: 9, len: 214, width: 44, rot: 0.0, inner: '#d4648f', outer: '#f08cb0', tip: '#ffc4d6' },
+    { count: 9, len: 172, width: 38, rot: 0.35, inner: '#c9547f', outer: '#ec7ba4', tip: '#ffb6cd' },
+    { count: 7, len: 128, width: 32, rot: 0.7, inner: '#b94472', outer: '#e26694', tip: '#ffa6c2' },
+    { count: 6, len: 84, width: 26, rot: 0.2, inner: '#e08a6a', outer: '#f3b290', tip: '#ffd9c2' },
   ]
   for (const layer of layers) {
     for (let i = 0; i < layer.count; i += 1) {
@@ -842,10 +900,10 @@ function drawLotus(ctx: CanvasRenderingContext2D, size: number, glow = true) {
       ctx.rotate(angle)
       const gradient = ctx.createLinearGradient(0, -20 * unit, 0, -layer.len * unit)
       gradient.addColorStop(0, layer.inner)
-      gradient.addColorStop(0.55, layer.outer)
-      gradient.addColorStop(1, '#fff4f6')
+      gradient.addColorStop(0.62, layer.outer)
+      gradient.addColorStop(1, layer.tip)
       ctx.fillStyle = gradient
-      ctx.strokeStyle = 'rgba(255, 214, 226, 0.5)'
+      ctx.strokeStyle = 'rgba(150, 48, 88, 0.45)'
       ctx.lineWidth = 2 * unit
       petalPath(ctx, 16 * unit, layer.len * unit, layer.width * unit)
       ctx.fill()
@@ -854,21 +912,21 @@ function drawLotus(ctx: CanvasRenderingContext2D, size: number, glow = true) {
     }
   }
 
-  const heart = ctx.createRadialGradient(0, 0, 0, 0, 0, 58 * unit)
-  heart.addColorStop(0, '#fff4c8')
-  heart.addColorStop(0.42, '#ffd377')
-  heart.addColorStop(0.72, 'rgba(255, 170, 110, 0.72)')
-  heart.addColorStop(1, 'rgba(255, 150, 120, 0)')
+  const heart = ctx.createRadialGradient(0, 0, 0, 0, 0, 56 * unit)
+  heart.addColorStop(0, '#fff1c0')
+  heart.addColorStop(0.4, '#ffcb62')
+  heart.addColorStop(0.72, 'rgba(240, 160, 80, 0.72)')
+  heart.addColorStop(1, 'rgba(240, 140, 100, 0)')
   ctx.fillStyle = heart
   ctx.beginPath()
-  ctx.arc(0, 0, 58 * unit, 0, Math.PI * 2)
+  ctx.arc(0, 0, 56 * unit, 0, Math.PI * 2)
   ctx.fill()
   for (let i = 0; i < 14; i += 1) {
     const a = (i / 14) * Math.PI * 2
-    const r = 18 * unit + (i % 3) * 6 * unit
-    ctx.fillStyle = 'rgba(255, 248, 214, 0.95)'
+    const r = 17 * unit + (i % 3) * 6 * unit
+    ctx.fillStyle = 'rgba(255, 244, 200, 0.95)'
     ctx.beginPath()
-    ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 3.4 * unit, 0, Math.PI * 2)
+    ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 3.6 * unit, 0, Math.PI * 2)
     ctx.fill()
   }
   ctx.restore()
@@ -882,7 +940,7 @@ function makeLotusTexture(): THREE.CanvasTexture {
 }
 
 function makeLilyTexture(): THREE.CanvasTexture {
-  const canvas = glowCanvas(256, (ctx) => drawLotus(ctx, 256, true))
+  const canvas = glowCanvas(256, (ctx) => drawLotus(ctx, 256, false))
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   return texture
@@ -899,10 +957,10 @@ function makePadTexture(): THREE.CanvasTexture {
 
     // the leaf disc
     const leaf = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.06, 0, 0, r)
-    leaf.addColorStop(0, '#4c9f6c')
-    leaf.addColorStop(0.45, '#2b7a58')
-    leaf.addColorStop(0.82, '#155343')
-    leaf.addColorStop(1, '#0c3b34')
+    leaf.addColorStop(0, '#74c98d')
+    leaf.addColorStop(0.45, '#3d9a6e')
+    leaf.addColorStop(0.82, '#1d6b55')
+    leaf.addColorStop(1, '#0f4a3e')
     ctx.fillStyle = leaf
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
@@ -1030,14 +1088,14 @@ function makeWaterTexture(): THREE.CanvasTexture {
     ctx.fillRect(0, 0, 256, 256)
 
     // ripples: jade and teal glints sliding across the surface
-    for (let i = 0; i < 46; i += 1) {
+    for (let i = 0; i < 60; i += 1) {
       const y = Math.random() * 256
       const w = 30 + Math.random() * 190
       const x = Math.random() * 256
       const teal = Math.random() < 0.62
       ctx.strokeStyle = teal
-        ? `rgba(110, 226, 200, ${0.05 + Math.random() * 0.2})`
-        : `rgba(255, 214, 150, ${0.06 + Math.random() * 0.24})`
+        ? `rgba(110, 226, 200, ${0.08 + Math.random() * 0.26})`
+        : `rgba(255, 214, 150, ${0.1 + Math.random() * 0.3})`
       ctx.lineWidth = 0.6 + Math.random() * 1.3
       ctx.beginPath()
       ctx.moveTo(x, y)
@@ -1049,7 +1107,7 @@ function makeWaterTexture(): THREE.CanvasTexture {
     for (let i = 0; i < 70; i += 1) {
       const x = Math.random() * 256
       const y = Math.random() * 256
-      ctx.fillStyle = `rgba(255, 226, 160, ${0.2 + Math.random() * 0.65})`
+      ctx.fillStyle = `rgba(255, 230, 170, ${0.3 + Math.random() * 0.65})`
       ctx.beginPath()
       ctx.arc(x, y, 0.5 + Math.random() * 1.2, 0, Math.PI * 2)
       ctx.fill()
@@ -1063,17 +1121,14 @@ function makeWaterTexture(): THREE.CanvasTexture {
 function makePetalTexture(): THREE.CanvasTexture {
   const canvas = glowCanvas(128, (ctx) => {
     ctx.translate(64, 64)
-    const gradient = ctx.createRadialGradient(0, 0, 2, 0, 0, 46)
-    gradient.addColorStop(0, 'rgba(255, 248, 250, 1)')
-    gradient.addColorStop(0.38, 'rgba(255, 186, 206, 0.88)')
-    gradient.addColorStop(1, 'rgba(255, 140, 172, 0)')
+    // one tilted petal: rose at the base, pale at the tip, crisp edge
+    const gradient = ctx.createLinearGradient(-14, 30, 14, -42)
+    gradient.addColorStop(0, 'rgba(226, 92, 138, 1)')
+    gradient.addColorStop(0.55, 'rgba(255, 160, 190, 1)')
+    gradient.addColorStop(1, 'rgba(255, 232, 240, 1)')
     ctx.fillStyle = gradient
     ctx.beginPath()
-    ctx.ellipse(0, 0, 26, 46, Math.PI / 7, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.globalAlpha = 0.5
-    ctx.beginPath()
-    ctx.ellipse(0, 0, 46, 18, -Math.PI / 5, 0, Math.PI * 2)
+    ctx.ellipse(0, 0, 17, 38, Math.PI / 7, 0, Math.PI * 2)
     ctx.fill()
   })
   const texture = new THREE.CanvasTexture(canvas)
