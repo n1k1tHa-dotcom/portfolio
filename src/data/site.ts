@@ -158,6 +158,9 @@ export const projects: Project[] = [
     href: 'https://github.com/n1k1tHa-dotcom/echo_serpent',
     link: 'https://n1k1tha-dotcom.github.io/echo_serpent/',
     art: 'serpent',
+    image: '/media/echo-serpent.png',
+    imageAlt:
+      'Echo Serpent start screen: the four modes — Endless, Classic, Maze and Timed — with the pickup legend and controls below.',
   },
   {
     code: 'MISSION.05',
@@ -170,7 +173,9 @@ export const projects: Project[] = [
     href: 'https://github.com/n1k1tHa-dotcom/life-simulator',
     link: 'https://life-os-3mtfaa.freebuff.site/',
     art: 'magazine',
-    placeholder: true,
+    image: '/media/life-simulator.png',
+    imageAlt:
+      'Life Simulator landing page: “Your life as a trail you can explore.” beside a trail map that forks into three paths — A (own thing), B (study) and C (stay).',
   },
 ]
 
