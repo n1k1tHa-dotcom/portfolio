@@ -165,7 +165,7 @@ export const projects: Project[] = [
   {
     code: 'MISSION.05',
     title: 'Life Simulator',
-    stack: [],
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Framer Motion'],
     summary:
       'Personal decision-making app where you create two or three possible paths for a choice — like starting a business now or waiting. It simulates how each could unfold over 6 months to 10 years, with best, expected and worst-case ranges you can adjust. A private magazine-style diary sits alongside it, turning real memories into monthly editions you can swipe through like a photo book.',
     detail:
