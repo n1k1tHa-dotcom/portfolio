@@ -146,6 +146,9 @@ export const projects: Project[] = [
       'The whole model is written out by hand: the sigmoid, the loss, the gradients, the descent, the probability threshold. The point was to see the decision boundary move, rather than call `.fit()` and accept the result.',
     href: 'https://github.com/n1k1tHa-dotcom/Logistic-Regression-From-Scratch',
     art: 'scatter',
+    image: '/media/logistic-regression.png',
+    imageAlt:
+      'Chart from the project: log loss falls from 0.693 to 0.0081 over 200 gradient-descent iterations, and a gold dashed decision boundary separates fail and pass points on two DMV test scores. The test point (50, 79) sits on the fail side with P(pass) = 0.05.',
   },
   {
     code: 'MISSION.04',
