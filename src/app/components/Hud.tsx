@@ -2,20 +2,25 @@ import { useEffect, useRef } from 'react'
 
 import { stations, profile } from '../../data/site'
 import { backToMoon, liveState, travelTo } from '../lib/journey'
+import type { Theme } from '../lib/prefs'
 
-/** Fixed gold HUD: brand, stations, warp readout, sound and effects. */
+/** Fixed gold HUD: brand, stations, warp readout, theme, sound and effects. */
 export function Hud({
   active,
   reduced,
   sound,
+  theme,
   onToggleReduced,
   onToggleSound,
+  onToggleTheme,
 }: {
   active: number
   reduced: boolean
   sound: boolean
+  theme: Theme
   onToggleReduced: () => void
   onToggleSound: () => void
+  onToggleTheme: () => void
 }) {
   const valueRef = useRef<HTMLSpanElement>(null)
   const fillRef = useRef<HTMLDivElement>(null)
@@ -61,6 +66,16 @@ export function Hud({
         </nav>
 
         <div className="hud__actions">
+          <button
+            type="button"
+            className="icon-btn icon-btn--theme"
+            onClick={onToggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            data-ui
+          >
+            {theme === 'light' ? 'DARK' : 'LIGHT'}
+          </button>
           <button
             type="button"
             className="icon-btn"

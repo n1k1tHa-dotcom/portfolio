@@ -39,7 +39,7 @@ export function AchievementsStation() {
   return (
     <div className="achievements-station">
       <header className="station-head">
-        <p className="eyebrow">05 / Achievements</p>
+        <p className="eyebrow">07 / Achievements</p>
         <h2>
           The <em>receipts</em>
         </h2>

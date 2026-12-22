@@ -19,7 +19,7 @@ export function ContactStation({ onToast }: { onToast: (message: string) => void
   return (
     <div className="contact-station">
       <header className="station-head">
-        <p className="eyebrow">06 / Contact</p>
+        <p className="eyebrow">08 / Contact</p>
         <h2>
           Open a <em>channel</em>
         </h2>

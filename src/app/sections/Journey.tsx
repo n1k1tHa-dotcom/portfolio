@@ -2,14 +2,16 @@ import { stations, type Project } from '../../data/site'
 import { travelTo } from '../lib/journey'
 import { AboutStation } from './About'
 import { AchievementsStation } from './Achievements'
+import { ActivitiesStation } from './Activities'
 import { ContactStation } from './Contact'
-import { LogStation } from './Log'
+import { GitHubStation } from './GitHubActivity'
 import { SkillsStation } from './Skills'
+import { WorkExperienceStation } from './WorkExperience'
 import { WorkStation } from './Work'
 
 /**
- * The journey stage: one sticky viewport, six stations. Scrolling flies the
- * camera past each one; the station overlay fades in as the camera arrives.
+ * The journey stage: one sticky viewport, one station per stop in the tunnel.
+ * Scrolling flies the camera past each one; a station fades in on arrival.
  */
 export function Journey({
   active,
@@ -45,19 +47,31 @@ export function Journey({
           </div>
         </section>
 
-        <section id="log" className="station" data-open={active === 3} aria-label="Experience">
+        <section id="log" className="station" data-open={active === 3} aria-label="Work experience">
           <div className="station__panel">
-            <LogStation />
+            <WorkExperienceStation />
           </div>
         </section>
 
-        <section id="achievements" className="station" data-open={active === 4} aria-label="Achievements">
+        <section id="activities" className="station" data-open={active === 4} aria-label="Extracurricular activities">
+          <div className="station__panel">
+            <ActivitiesStation />
+          </div>
+        </section>
+
+        <section id="github" className="station" data-open={active === 5} aria-label="GitHub activity">
+          <div className="station__panel">
+            <GitHubStation />
+          </div>
+        </section>
+
+        <section id="achievements" className="station" data-open={active === 6} aria-label="Achievements">
           <div className="station__panel">
             <AchievementsStation />
           </div>
         </section>
 
-        <section id="contact" className="station" data-open={active === 5} aria-label="Contact">
+        <section id="contact" className="station" data-open={active === 7} aria-label="Contact">
           <div className="station__panel">
             <ContactStation onToast={onToast} />
           </div>

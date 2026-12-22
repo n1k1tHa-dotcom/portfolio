@@ -6,7 +6,7 @@ import { Loader } from './components/Loader'
 import { SparkCursor } from './components/SparkCursor'
 import { Tunnel } from './components/Tunnel'
 import { clamp01, liveState, smoothstep, stationWeight } from './lib/journey'
-import { readReduced, readSound, systemReduced, writeReduced, writeSound } from './lib/prefs'
+import { readReduced, readSound, readTheme, systemReduced, writeReduced, writeSound, writeTheme, type Theme } from './lib/prefs'
 import { startSound, stopSound } from './lib/sound'
 import { Hero } from './sections/Hero'
 import { Journey } from './sections/Journey'
@@ -21,6 +21,7 @@ const tileProjects: Record<string, Project | undefined> = {
 export function App() {
   const [reduced, setReduced] = useState(() => readReduced())
   const [sound, setSound] = useState(() => readSound())
+  const [theme, setTheme] = useState<Theme>(() => readTheme())
   const [booted, setBooted] = useState(false)
   const [active, setActive] = useState(-1)
   const [toast, setToast] = useState('')
@@ -50,6 +51,15 @@ export function App() {
     })
   }, [])
 
+  const toggleTheme = useCallback(() => {
+    setTheme((value) => {
+      const next: Theme = value === 'dark' ? 'light' : 'dark'
+      writeTheme(next)
+      showToast(next === 'light' ? 'LIGHT THEME ON' : 'DARK THEME ON')
+      return next
+    })
+  }, [showToast])
+
   const onPick = useCallback(
     (tile: string) => {
       const project = tileProjects[tile]
@@ -59,6 +69,12 @@ export function App() {
   )
 
   const onHover = useCallback((tile: string | null) => setHoverTile(tile), [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (meta) meta.content = theme === 'light' ? '#f4ecdc' : '#04030a'
+  }, [theme])
 
   useEffect(() => {
     document.documentElement.dataset.fx = reduced ? 'reduced' : 'full'
@@ -192,8 +208,10 @@ export function App() {
         active={active}
         reduced={reduced}
         sound={sound}
+        theme={theme}
         onToggleReduced={toggleReduced}
         onToggleSound={onToggleSound}
+        onToggleTheme={toggleTheme}
       />
 
       {!booted && <Loader onDone={() => setBooted(true)} />}

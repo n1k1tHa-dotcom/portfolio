@@ -1,5 +1,26 @@
 const KEY = 'nn.fx'
 const SOUND_KEY = 'nn.sound'
+const THEME_KEY = 'nn.theme'
+
+export type Theme = 'dark' | 'light'
+
+/** Dark is the default; a saved choice from the HUD toggle wins. */
+export function readTheme(): Theme {
+  try {
+    if (window.localStorage.getItem(THEME_KEY) === 'light') return 'light'
+  } catch {
+    // ignore
+  }
+  return 'dark'
+}
+
+export function writeTheme(theme: Theme) {
+  try {
+    window.localStorage.setItem(THEME_KEY, theme)
+  } catch {
+    // ignore
+  }
+}
 
 export function systemReduced(): boolean {
   if (typeof window === 'undefined') return false

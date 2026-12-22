@@ -36,9 +36,11 @@ export const stations: Station[] = [
   { id: 'about', code: '01', label: 'About', note: 'Identity' },
   { id: 'work', code: '02', label: 'Projects', note: 'Selected work' },
   { id: 'skills', code: '03', label: 'Skills', note: 'The system' },
-  { id: 'log', code: '04', label: 'Experience', note: 'Flight log' },
-  { id: 'achievements', code: '05', label: 'Achievements', note: 'The receipts' },
-  { id: 'contact', code: '06', label: 'Contact', note: 'Open a channel' },
+  { id: 'log', code: '04', label: 'Experience', note: 'Work history' },
+  { id: 'activities', code: '05', label: 'Activities', note: 'Extracurricular' },
+  { id: 'github', code: '06', label: 'GitHub', note: 'Live activity' },
+  { id: 'achievements', code: '07', label: 'Achievements', note: 'The receipts' },
+  { id: 'contact', code: '08', label: 'Contact', note: 'Open a channel' },
 ]
 
 export interface SkillGroup {
@@ -182,50 +184,69 @@ export const projects: Project[] = [
   },
 ]
 
-export interface LogEntry {
+export interface WorkRole {
   code: string
   title: string
-  detail: string
-  meta: string
-  placeholder?: boolean
+  kind: string
+  company: string
+  place: string
+  period: string
+  points: string[]
+  summary?: string
 }
 
-// Every entry below is supplied content. Nothing is invented.
-export const flightLog: LogEntry[] = [
+/** Work experience, copied from the supplied work-experience list, newest first. */
+export const workExperience: WorkRole[] = [
   {
-    code: 'LOG.01',
-    title: 'SRM UNIVERSITY · B.TECH CSE (AI & ML)',
-    detail:
-      'School of Engineering and Sciences. CGPA 8.8 — studying at the intersection of artificial intelligence, machine learning and creative technology.',
-    meta: '2025 — 2029 · EDUCATION',
+    code: 'WORK.01',
+    title: 'Fundraising Intern',
+    kind: 'Internship',
+    company: 'Women First India Foundation',
+    place: 'Noida',
+    period: 'Dec 2026 - Present',
+    points: [
+      'Contributing to fundraising and outreach initiatives through strategic networking, stakeholder engagement, and donor-facing communication.',
+      'Developing practical exposure to fundraising strategy, resource mobilisation, and relationship management within a purpose-driven organisation.',
+      'Leveraging communication and interpersonal skills to strengthen outreach efforts, cultivate potential donor relationships, and support organisational fundraising objectives.',
+      'Gaining hands-on insight into campaign outreach, value-driven engagement, and the intersection of business development and social impact.',
+    ],
   },
   {
-    code: 'LOG.02',
-    title: 'ENTREPRENEURSHIP CELL, SRMAP',
-    detail:
-      'Events and Management Member — spearheading strategic initiatives and leading high-performing teams, driving end-to-end campaign execution while aligning outreach and brand strategy with organisational growth.',
-    meta: 'SEP 2026 — PRESENT · LEADERSHIP',
+    code: 'WORK.02',
+    title: 'InvestTech Operations Analyst',
+    kind: 'Internship',
+    company: 'ZeTheta Algorithms Private Limited',
+    place: 'Virtual',
+    period: 'Dec 2026',
+    points: [
+      'Completed an intensive project-based engagement focused on algorithmic trading, market microstructure, and trade execution analytics.',
+      'Gained practical exposure to order-book dynamics, slippage analysis, and execution optimisation methodologies, including VWAP and TWAP.',
+      'Developed analytical insight into trading efficiency, execution strategies, and data-driven financial decision-making.',
+    ],
   },
   {
-    code: 'LOG.03',
-    title: 'IBM QISKIT FALL FEST 2026',
-    detail:
-      'Head of Documentation & Strategic Communications — directed documentation and institutional communications for a university-wide IBM Quantum initiative: official correspondence, stakeholder engagement, cross-functional coordination and event reporting.',
-    meta: 'SEP 2026 — OCT 2026 · LEADERSHIP',
+    code: 'WORK.03',
+    title: 'Artificial Intelligence Intern',
+    kind: 'Internship',
+    company: 'Nexorabloom Solutions',
+    place: 'Virtual',
+    period: 'Dec 2026 - Present',
+    points: [
+      'Gaining hands-on exposure to applied AI development, intelligent systems, and industry-oriented technical workflows.',
+      'Engaging in project-based development, solution conceptualisation, implementation, and technical evaluation across diverse AI applications.',
+      'Developing proficiency in translating theoretical concepts into practical solutions while gaining exposure to professional development and client-oriented project environments.',
+    ],
   },
   {
-    code: 'LOG.04',
-    title: 'ACM STUDENT CHAPTER, SRMAP',
-    detail:
-      'Events and Management Member — strategic event management through budget optimisation, market intelligence and data-informed decision-making to maximise resource efficiency and organisational impact.',
-    meta: 'JAN 2026 — SEP 2026 · LEADERSHIP',
-  },
-  {
-    code: 'LOG.05',
-    title: 'PLEDGE A SMILE',
-    detail:
-      'Summer Intern — strengthened external stakeholder relationships and partnership networks, supporting collaborative initiatives and elevating outreach and brand presence.',
-    meta: 'JAN 2026 — FEB 2026 · INTERNSHIP',
+    code: 'WORK.04',
+    title: 'Digital Marketing',
+    kind: 'Internship',
+    company: 'Pledge A Smile',
+    place: 'Virtual',
+    period: 'Jan 2026 - Feb 2026',
+    points: [],
+    summary:
+      'Contributing to social impact initiatives through technical and non-technical support. Developing communication, teamwork, and responsibility skills in a real-world setting. Collaborating with team members to assist in organizing and managing projects real-world setting.',
   },
 ]
 
@@ -236,6 +257,56 @@ export const nextChapter = {
     'Where this flight points next: a business of my own, a luxury fashion label, and engineering — AI and prompt engineering at the highest level. A talented vibe coder with range.',
   meta: 'IN FLIGHT · WHAT COMES NEXT',
 }
+
+export interface Activity {
+  code: string
+  name: string
+  role: string
+  period: string
+  detail: string
+}
+
+/** Extracurricular activities, copied from the supplied list. */
+export const activityPoints: string[] = [
+  'Played an active role in the execution of multiple institutional events, contributing to large-scale event coordination, cross-functional collaboration, stakeholder engagement, and seamless on-ground operations.',
+  'Active learner in AI/ML and Data Science domains.',
+  'Participated in academic and skill-development programs.',
+]
+
+export const activities: Activity[] = [
+  {
+    code: 'ACT.01',
+    name: 'AWS SBG, SRMAP',
+    role: 'Events and Management Member',
+    period: 'Aug 2026 - Present',
+    detail:
+      'Actively contribute to the AWS Student Builders community, collaborating on cloud-focused initiatives, exploring emerging technologies, and driving technical engagement through peer learning, innovation, and knowledge-sharing.',
+  },
+  {
+    code: 'ACT.02',
+    name: 'Entrepreneurship Cell, SRMAP',
+    role: 'Events and Management Member',
+    period: 'Sep 2026 - Present',
+    detail:
+      'Spearhead strategic initiatives and lead high performing teams, driving end-to-end campaign execution while aligning outreach and brand strategy with organisational growth objectives.',
+  },
+  {
+    code: 'ACT.03',
+    name: 'ACM Student Chapter, SRMAP',
+    role: 'Events and Management Member',
+    period: 'Jan 2026 - Sep 2026',
+    detail:
+      'Contributed to strategic event management through budget optimisation, market intelligence, and data-informed decision-making to maximise resource efficiency and organisational impact.',
+  },
+  {
+    code: 'ACT.04',
+    name: 'IBM QISKIT FALL FEST 2026',
+    role: 'Head of Documentation & Strategic Communications',
+    period: 'Sep 2026 - Oct 2026',
+    detail:
+      'Directed end-to-end documentation and institutional communications for a university-wide IBM Quantum initiative, overseeing official correspondence, stakeholder engagement, cross functional coordination, and comprehensive event reporting while leading the documentation team through execution.',
+  },
+]
 
 export interface Achievement {
   code: string
